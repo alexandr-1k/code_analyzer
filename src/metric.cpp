@@ -3,19 +3,6 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <any>
-#include <array>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <functional>
-#include <iostream>
-#include <ranges>
-#include <sstream>
-#include <string>
-#include <variant>
 #include <vector>
 
 #include "function.hpp"
@@ -30,8 +17,10 @@ void MetricExtractor::RegisterMetric(std::unique_ptr<IMetric> metric) { metrics.
  * к переданной функции `func` и собирает результаты в вектор.
  */
 MetricResults MetricExtractor::Get(const function::Function &func) const {
-    // здесь ваш код
-    return {};
+    MetricResults results;
+    std::ranges::transform(metrics, std::back_inserter(results),
+                           [&func](const auto &metric) { return metric->Calculate(func); });
+    return results;
 }
 
 }  // namespace analyzer::metric
