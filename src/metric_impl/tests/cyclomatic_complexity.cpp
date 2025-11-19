@@ -7,18 +7,17 @@ namespace analyzer::metric::metric_impl {
 
 static inline auto test_root = "src/metric_impl/tests";
 
-struct CaseValue {
-    std::string filename;
+struct CyclCompParam {
+    std::string_view filename;
     int expected_complexity;
 
     std::string GetRealPath() const { return std::filesystem::path(test_root) / filename; }
 };
 
-class CyclomaticComplexityMetricTest : public ::testing::TestWithParam<CaseValue> {
+class CyclomaticComplexityMetricTest : public ::testing::TestWithParam<CyclCompParam> {
 protected:
     CyclomaticComplexityMetric metric_;
     function::FunctionExtractor extractor_;
-    std::string cwd_ = std::filesystem::current_path().string();
 };
 
 TEST_P(CyclomaticComplexityMetricTest, Calculate) {
@@ -38,16 +37,16 @@ INSTANTIATE_TEST_CASE_P(
     CyclomaticComplexityMetricTests,
     CyclomaticComplexityMetricTest,
     ::testing::Values(
-        CaseValue{.filename="files/comments.py", .expected_complexity=1},
-        CaseValue{.filename="files/exceptions.py", .expected_complexity=3},
-        CaseValue{.filename="files/if.py", .expected_complexity=1},
-        CaseValue{.filename="files/loops.py", .expected_complexity=1},
-        CaseValue{.filename="files/many_lines.py", .expected_complexity=2},
-        CaseValue{.filename="files/many_parameters.py", .expected_complexity=1},
-        CaseValue{.filename="files/match_case.py", .expected_complexity=1},
-        CaseValue{.filename="files/nested_if.py", .expected_complexity=1},
-        CaseValue{.filename="files/simple.py", .expected_complexity=1},
-        CaseValue{.filename="files/ternary.py", .expected_complexity=1}
+        CyclCompParam{.filename="files/comments.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/exceptions.py", .expected_complexity=3},
+        CyclCompParam{.filename="files/if.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/loops.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/many_lines.py", .expected_complexity=2},
+        CyclCompParam{.filename="files/many_parameters.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/match_case.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/nested_if.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/simple.py", .expected_complexity=1},
+        CyclCompParam{.filename="files/ternary.py", .expected_complexity=1}
     )
 );
 

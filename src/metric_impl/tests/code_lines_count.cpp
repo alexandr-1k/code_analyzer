@@ -8,18 +8,17 @@ namespace analyzer::metric::metric_impl {
 
 static inline auto test_root = "src/metric_impl/tests";
 
-struct CaseValue {
-    std::string filename;
+struct LineCountParam {
+    std::string_view filename;
     int expected_code_lines;
 
     std::string GetRealPath() const { return std::filesystem::path(test_root) / filename; }
 };
 
-class CodeLinesCountTest : public ::testing::TestWithParam<CaseValue> {
+class CodeLinesCountTest : public ::testing::TestWithParam<LineCountParam> {
 protected:
     CodeLinesCountMetric metric_;
     function::FunctionExtractor extractor_;
-    std::string cwd_ = std::filesystem::current_path().string();
 };
 
 TEST_P(CodeLinesCountTest, Calculate) {
@@ -39,16 +38,16 @@ INSTANTIATE_TEST_CASE_P(
     CodeLinesCountTests,
     CodeLinesCountTest,
     ::testing::Values(
-        CaseValue{.filename="files/comments.py", .expected_code_lines=3},
-        CaseValue{.filename="files/exceptions.py", .expected_code_lines=7},
-        CaseValue{.filename="files/if.py", .expected_code_lines=3},
-        CaseValue{.filename="files/loops.py", .expected_code_lines=6},
-        CaseValue{.filename="files/many_lines.py", .expected_code_lines=11},
-        CaseValue{.filename="files/many_parameters.py", .expected_code_lines=1},
-        CaseValue{.filename="files/match_case.py", .expected_code_lines=7},
-        CaseValue{.filename="files/nested_if.py", .expected_code_lines=8},
-        CaseValue{.filename="files/simple.py", .expected_code_lines=5},
-        CaseValue{.filename="files/ternary.py", .expected_code_lines=1}
+        LineCountParam{.filename="files/comments.py", .expected_code_lines=3},
+        LineCountParam{.filename="files/exceptions.py", .expected_code_lines=7},
+        LineCountParam{.filename="files/if.py", .expected_code_lines=3},
+        LineCountParam{.filename="files/loops.py", .expected_code_lines=6},
+        LineCountParam{.filename="files/many_lines.py", .expected_code_lines=11},
+        LineCountParam{.filename="files/many_parameters.py", .expected_code_lines=1},
+        LineCountParam{.filename="files/match_case.py", .expected_code_lines=7},
+        LineCountParam{.filename="files/nested_if.py", .expected_code_lines=8},
+        LineCountParam{.filename="files/simple.py", .expected_code_lines=5},
+        LineCountParam{.filename="files/ternary.py", .expected_code_lines=1}
     )
 );
 // clang-format on

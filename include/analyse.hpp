@@ -1,3 +1,4 @@
+#pragma once
 #include <unistd.h>
 
 #include <algorithm>
@@ -26,8 +27,8 @@ namespace rs = std::ranges;
  * 5. Для каждой функции вычисляет набор метрик через переданный `metric_extractor`.
  * 6. Возвращает вектор пар: (функция, результаты её метрик).
  */
-auto AnalyseFunctions(const std::vector<std::string> &files,
-                      const analyzer::metric::MetricExtractor &metric_extractor) {
+inline auto AnalyseFunctions(const std::vector<std::string> &files,
+                             const analyzer::metric::MetricExtractor &metric_extractor) {
 
     auto file_objects = files | rv::transform([](const auto &filename) { return analyzer::file::File(filename); });
 

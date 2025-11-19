@@ -13,6 +13,7 @@ target_link_libraries(${target}
         metric_accumulator
         function
         file
+        metric
 )
 
 add_test(NAME ${target} COMMAND ${target})

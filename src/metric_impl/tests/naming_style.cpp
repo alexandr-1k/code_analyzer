@@ -7,18 +7,17 @@ namespace analyzer::metric::metric_impl {
 
 static inline auto test_root = "src/metric_impl/tests";
 
-struct CaseValue {
-    std::string filename;
-    std::string expected_case;
+struct NamingStyleParam {
+    std::string_view filename;
+    std::string_view expected_case;
 
     std::string GetRealPath() const { return std::filesystem::path(test_root) / filename; }
 };
 
-class NamingStyleMetricTest : public ::testing::TestWithParam<CaseValue> {
+class NamingStyleMetricTest : public ::testing::TestWithParam<NamingStyleParam> {
 protected:
     NamingStyleMetric metric_;
     function::FunctionExtractor extractor_;
-    std::string cwd_ = std::filesystem::current_path().string();
 };
 
 TEST_P(NamingStyleMetricTest, Calculate) {
@@ -30,27 +29,24 @@ TEST_P(NamingStyleMetricTest, Calculate) {
     auto &func = functions.front();
     auto result = metric_.Calculate(func);
     auto style = std::get<std::string>(result.value);
-    std::cout << "Function name: " << case_p.filename << ", Detected style: " << style << std::endl;
-    EXPECT_TRUE(style == case_p.expected_case);
+    EXPECT_EQ(style, case_p.expected_case);
 }
-
-using namespace std::string_literals;
 
 // clang-format off
 INSTANTIATE_TEST_CASE_P(
     NamingStyleMetricTests,
     NamingStyleMetricTest,
     ::testing::Values(
-        CaseValue{.filename="files/comments.py", .expected_case="Unknown"},
-        CaseValue{.filename="files/exceptions.py", .expected_case="Unknown"},
-        CaseValue{.filename="files/if.py", .expected_case="Camel Case"},
-        CaseValue{.filename="files/loops.py", .expected_case="Pascal Case"},
-        CaseValue{.filename="files/many_lines.py", .expected_case="Lower Case"},
-        CaseValue{.filename="files/many_parameters.py", .expected_case="Snake Case"},
-        CaseValue{.filename="files/match_case.py", .expected_case="Unknown"},
-        CaseValue{.filename="files/nested_if.py", .expected_case="Pascal Case"},
-        CaseValue{.filename="files/simple.py", .expected_case="Snake Case"},
-        CaseValue{.filename="files/ternary.py", .expected_case="Unknown"}
+        NamingStyleParam{.filename="files/comments.py", .expected_case="Unknown"},
+        NamingStyleParam{.filename="files/exceptions.py", .expected_case="Unknown"},
+        NamingStyleParam{.filename="files/if.py", .expected_case="Camel Case"},
+        NamingStyleParam{.filename="files/loops.py", .expected_case="Pascal Case"},
+        NamingStyleParam{.filename="files/many_lines.py", .expected_case="Lower Case"},
+        NamingStyleParam{.filename="files/many_parameters.py", .expected_case="Snake Case"},
+        NamingStyleParam{.filename="files/match_case.py", .expected_case="Unknown"},
+        NamingStyleParam{.filename="files/nested_if.py", .expected_case="Pascal Case"},
+        NamingStyleParam{.filename="files/simple.py", .expected_case="Snake Case"},
+        NamingStyleParam{.filename="files/ternary.py", .expected_case="Unknown"}
     )
 );
 

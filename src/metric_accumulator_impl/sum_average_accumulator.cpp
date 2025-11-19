@@ -9,7 +9,11 @@ void SumAverageAccumulator::Accumulate(const metric::MetricResult &metric_result
     count++;
 }
 void SumAverageAccumulator::Finalize() {
-    average = static_cast<double>(sum) / count;
+    if (count == 0) {
+        average = 0.0;
+    } else {
+        average = static_cast<double>(sum) / count;
+    }
     is_finalized = true;
 }
 
