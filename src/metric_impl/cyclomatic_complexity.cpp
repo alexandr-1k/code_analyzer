@@ -1,20 +1,13 @@
 #include "metric_impl/cyclomatic_complexity.hpp"
 
-#include <unistd.h>
-
-#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fstream>
-#include <functional>
-#include <iostream>
+#include <numeric>
 #include <ranges>
-#include <sstream>
 #include <string>
-#include <variant>
-#include <vector>
+#include <unistd.h>
 
 namespace analyzer::metric::metric_impl {
 std::string CyclomaticComplexityMetric::Name() const { return kName; }
@@ -65,5 +58,21 @@ MetricResult::ValueType CyclomaticComplexityMetric::CalculateImpl(const function
     // в цикле (это допустимо, так как вы работаете со строковым представлением AST,
     // а не с исходным кодом напрямую).
 
+    int complexity_count = std::accumulate(
+        complexity_nodes.begin(), complexity_nodes.end(), 0, [&](int acc, const std::string_view &node_type) {
+            auto occurrences = std::views::iota(0u) | std::views::transform([&](size_t) {
+                                   static size_t pos = 0;
+                                   size_t found_pos = function_ast.find(node_type, pos);
+                                   if (found_pos != std::string::npos) {
+                                       pos = found_pos + node_type.length();
+                                       return true;
+                                   }
+                                   return false;
+                               }) |
+                               std::views::take_while([](bool found) { return found; });
+
+            return acc + std::ranges::distance(occurrences.begin(), occurrences.end());
+        });
+    return complexity_count + 1;
 }
 }  // namespace analyzer::metric::metric_impl

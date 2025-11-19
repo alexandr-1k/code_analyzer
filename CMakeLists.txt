@@ -24,7 +24,7 @@ target_link_libraries(${target}
         metric_accumulator
         metric
         cmd_options
-        #range-v3::range-v3
+        # range-v3::range-v3
 )
 
 # BUILD_INTERFACE автоматически подключает include-пути всех библиотек, указанных в target_link_libraries для analyzer

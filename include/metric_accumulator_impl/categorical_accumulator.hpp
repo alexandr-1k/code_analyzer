@@ -1,31 +1,17 @@
 #pragma once
-#include <unistd.h>
-
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <functional>
-#include <iostream>
-#include <ranges>
-#include <sstream>
-#include <string>
-#include <variant>
-#include <vector>
-
 #include "metric_accumulator.hpp"
+#include <string>
+#include <unistd.h>
+#include <unordered_map>
 
 namespace analyzer::metric_accumulator::metric_accumulator_impl {
 
-struct CategoricalAccumulator : public IAccumulator {
+struct CategoricalAccumulator final : public IAccumulator {
     void Accumulate(const metric::MetricResult &metric_result) override;
 
-    virtual void Finalize() override;
+    void Finalize() override;
 
-    virtual void Reset() override;
+    void Reset() override;
 
     const std::unordered_map<std::string, int> &Get() const;
 

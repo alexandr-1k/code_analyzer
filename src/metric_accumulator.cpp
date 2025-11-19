@@ -3,19 +3,6 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <any>
-#include <array>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <functional>
-#include <iostream>
-#include <ranges>
-#include <sstream>
-#include <string>
-#include <variant>
 #include <vector>
 
 namespace analyzer::metric_accumulator {
@@ -31,7 +18,11 @@ namespace analyzer::metric_accumulator {
  * - Вызывается метод `Accumulate(metric_result)`, который обновляет внутреннее состояние аккумулятора.
  */
 void MetricsAccumulator::AccumulateNextFunctionResults(const std::vector<metric::MetricResult> &metric_results) const {
-    // здесь ваш код
+    std::ranges::for_each(metric_results, [this](const auto &metric_result) {
+        const auto &metric_name = metric_result.metric_name;
+        auto metric_accumulator = accumulators.at(metric_name);
+        metric_accumulator->Accumulate(metric_result);
+    });
 }
 /**
  * @brief Сбрасывает состояние всех аккумуляторов.
@@ -41,7 +32,10 @@ void MetricsAccumulator::AccumulateNextFunctionResults(const std::vector<metric:
  * который обнуляет накопленные значения (сумму, счётчик и т.д.).
  */
 void MetricsAccumulator::ResetAccumulators() {
-    // здесь ваш код
+    std::ranges::for_each(accumulators, [](auto &pair) {
+        auto &accumulator = pair.second;
+        accumulator->Reset();
+    });
 }
 
 }  // namespace analyzer::metric_accumulator
